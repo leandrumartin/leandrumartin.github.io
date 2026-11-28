@@ -34,8 +34,8 @@ const addProjects = (projects, container) => {
     entryDiv.innerHTML = `
       <portfolio-entry>
         ${project.link ?
-      `<a slot="link" href="${project.link}">${project.title}</a>` :
-      `<span slot="link">${project.title}</span>`
+      `<a class="portfolio-header-title" slot="link" href="${project.link}">${project.title}</a>` :
+      `<span class="portfolio-header-title" slot="link">${project.title}</span>`
     }
         ${project.screenshot && `
           <div slot="screenshot" class="portfolio-entry-item portfolio-screenshot opens-modal" style="display: none;">

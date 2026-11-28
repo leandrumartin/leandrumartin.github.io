@@ -23,6 +23,8 @@ https://9elements.com/css-rule-order/
   --flashlight-x: 50vw;
   --flashlight-y: 50vh;
 
+  --header-font-family: "Fira Sans", sans-serif;
+
   --glow-color: #E33EFF;
   --glow-shadow-lg: var(--glow-color) 0 0 16px;
   --glow-shadow-md: var(--glow-color) 0 0 8px;
@@ -167,7 +169,8 @@ body {
   background-attachment: fixed;
   background-color: var(--bg-primary-color);
 
-  font-family: sans-serif;
+  font-family: "IBM Plex Sans", sans-serif;
+
   color: snow;
 }
 
@@ -243,6 +246,10 @@ footer {
   box-sizing: border-box;
   width: 100%;
   padding: 10px 15px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--header-font-family), sans-serif;
 }
 
 h2 {
@@ -530,6 +537,10 @@ ul.technologies-icons {
   display: flex;
 }
 
+.portfolio-header-title {
+  font-family: var(--header-font-family), sans-serif;
+}
+
 .portfolio-header {
   flex: 3;
 
@@ -599,6 +610,10 @@ ul.technologies-icons {
   height: 100%;
 
   list-style: none;
+}
+
+#achievements-open-button {
+  font-family: inherit;
 }
 
 #achievements-pane {
