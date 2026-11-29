@@ -120,7 +120,7 @@ html {
 
 @font-face {
   font-family: Leandru;
-  src: local(Leandru), url("fonts/Leandru.ttf") format("ttf");
+  src: url("fonts/Leandru.ttf") format("truetype");
 }
 
 main a {
