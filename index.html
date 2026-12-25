@@ -19,6 +19,7 @@
   <script defer type="module" src="achievements.js"></script>
   <script defer type="module" src="achievementsPane.js"></script>
   <script defer type="module" src="portfolio.js"></script>
+  <script defer type="module" src="nowPlaying.js"></script>
 
   <meta name="author" content="Leandru Martin"/>
   <meta name="color-scheme" content="dark"/>
@@ -161,33 +162,6 @@
       <h2 class="text-center">things i have made</h2>
       <div id="inserted-individual-projects"></div>
       <hr/>
-      <portfolio-entry>
-        <a class="portfolio-header-title" slot="link" href=".">Leandru Martin's Portfolio</a>
-        <iframe slot="screenshot" src="."
-                title="Leandru Martin's Portfolio"
-                loading="lazy" class="portfolio-entry-item portfolio-screenshot"></iframe>
-        <p slot="description">📍You are here</p>
-        <p slot="github-link" class="github-link">
-          <a href="https://github.com/leandrumartin/leandrumartin.github.io">
-            View on GitHub
-            <span class="github-link-image"></span>
-          </a>
-        </p>
-        <ul slot="technologies" class="technologies-icons">
-          <li class="tooltip-activator tooltip-below" tabindex="0" aria-describedby="tooltip-portfolio-html">
-            <img src="images/icons/html-5.svg" alt="HTML"/>
-            <span class="tooltip" id="tooltip-portfolio-html" popover="hint">HTML</span>
-          </li>
-          <li class="tooltip-activator tooltip-below" tabindex="0" aria-describedby="tooltip-portfolio-css">
-            <img src="images/icons/css-3.svg" alt="CSS"/>
-            <span class="tooltip" id="tooltip-portfolio-css" popover="hint">CSS</span>
-          </li>
-          <li class="tooltip-activator tooltip-below" tabindex="0" aria-describedby="tooltip-portfolio-javascript">
-            <img src="images/icons/javascript.svg" alt="JavaScript"/>
-            <span class="tooltip" id="tooltip-portfolio-javascript" popover="hint">JavaScript</span>
-          </li>
-        </ul>
-      </portfolio-entry>
     </div>
     
     <!--region Dialogs-->
@@ -222,5 +196,21 @@
     <img src="images/under_construction.gif" alt="Under construction"/>
   </div>
 </footer>
+<aside id="now-playing" class="overlay minimized" aria-label="Now Playing">
+  <button id="now-playing-toggle" class="now-playing-toggle" type="button" aria-label="Expand Now Playing"
+          aria-expanded="false">
+    <span class="now-playing-bubble-icon" aria-hidden="true">♫</span>
+  </button>
+  <div id="now-playing-content" class="now-playing-content" hidden>
+    <div class="now-playing-heading">
+      <h2>Now Playing</h2>
+      <button id="now-playing-minimize" class="button now-playing-minimize" type="button"
+              aria-label="Minimize Now Playing">
+        −
+      </button>
+    </div>
+    <p id="now-playing-status" role="status" aria-live="polite">No tracks currently being played.</p>
+  </div>
+</aside>
 </body>
 </html>

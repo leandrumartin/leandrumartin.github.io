@@ -484,6 +484,105 @@ ul.technologies-icons {
   animation: notification-flash 1s ease-out 2;
 }
 
+.now-playing-album,
+.now-playing-app,
+.now-playing-artist {
+  font-size: 0.85rem;
+  color: var(--accent-light);
+}
+
+.now-playing-app {
+  margin-top: 6px;
+}
+
+.now-playing-art {
+  border-radius: var(--border-radius-sm);
+  width: 82px;
+  height: 82px;
+
+  background: rgb(96, 64, 96);
+  object-fit: cover;
+}
+
+.now-playing-content {
+  padding: 14px;
+}
+
+.now-playing-details {
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: 82px 1fr;
+
+  display: grid;
+}
+
+.now-playing-details.no-art {
+  grid-template-columns: 1fr;
+}
+
+.now-playing-heading {
+  align-items: center;
+  justify-content: space-between;
+
+  display: flex;
+
+  margin-bottom: 10px;
+}
+
+.now-playing-heading h2 {
+  position: static;
+
+  margin: 0;
+  max-width: none;
+  min-width: 0;
+
+  font-size: 1rem;
+  color: snow;
+}
+
+.now-playing-minimize {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  cursor: pointer;
+  line-height: 1;
+}
+
+.now-playing-track {
+  min-width: 0;
+}
+
+.now-playing-track strong,
+.now-playing-track span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.now-playing-track strong {
+  margin-bottom: 3px;
+}
+
+.now-playing-toggle {
+  align-items: center;
+  justify-content: center;
+
+  display: none;
+
+  border: 0;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+
+  background: transparent;
+  color: snow;
+  cursor: pointer;
+
+  font-size: 1.7rem;
+}
+
 .opens-modal {
   filter: none;
   transition: 200ms;
@@ -700,6 +799,34 @@ ul.technologies-icons {
 
 #cookie-notice-dismiss {
   padding: 5px;
+}
+
+#now-playing {
+  position: fixed;
+  z-index: 1001;
+  bottom: 20px;
+  right: 20px;
+
+  transition: width var(--transition-speed-main) ease,
+  min-width var(--transition-speed-main) ease,
+  border-radius var(--transition-speed-main) ease;
+
+  box-sizing: border-box;
+  max-width: min(360px, calc(100vw - 40px));
+  min-width: 280px;
+
+  color: snow;
+}
+
+#now-playing.minimized {
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  min-width: 0;
+}
+
+#now-playing.minimized .now-playing-toggle {
+  display: flex;
 }
 
 #check {
