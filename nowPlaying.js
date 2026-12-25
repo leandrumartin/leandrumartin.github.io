@@ -105,16 +105,13 @@ function renderTrack(track) {
 
   const artist = document.createElement("span")
   artist.className = "now-playing-artist"
-  artist.textContent = track.artist?.name || track.artist?.["#text"] || "Unknown artist"
+  artist.textContent = "🧑 " + (track.artist?.name || track.artist?.["#text"] || "Unknown artist")
   trackDetails.appendChild(artist)
 
-  const albumName = track.album?.["#text"]
-  if (albumName) {
-    const album = document.createElement("span")
-    album.className = "now-playing-album"
-    album.textContent = albumName
-    trackDetails.appendChild(album)
-  }
+  const album = document.createElement("span")
+  album.className = "now-playing-album"
+  album.textContent = "💿 " + (track.album?.["#text"] || "Unknown album")
+  trackDetails.appendChild(album)
 
   if (!imageUrl) {
     details.classList.add("no-art")
