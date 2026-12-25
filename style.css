@@ -533,11 +533,15 @@ ul.technologies-icons {
   position: static;
 
   margin: 0;
+  box-shadow: none;
+  border: none;
+  padding: 0;
   max-width: none;
   min-width: 0;
 
+  background: none;
+
   font-size: 1rem;
-  color: snow;
 }
 
 .now-playing-minimize {
@@ -577,7 +581,6 @@ ul.technologies-icons {
   padding: 0;
 
   background: transparent;
-  color: snow;
   cursor: pointer;
 
   font-size: 1.7rem;
@@ -807,18 +810,16 @@ ul.technologies-icons {
   bottom: 20px;
   right: 20px;
 
-  transition: width var(--transition-speed-main) ease,
-  min-width var(--transition-speed-main) ease,
-  border-radius var(--transition-speed-main) ease;
+  transition: border-radius var(--transition-speed-main) ease;
 
   box-sizing: border-box;
   max-width: min(360px, calc(100vw - 40px));
   min-width: 280px;
-
-  color: snow;
 }
 
 #now-playing.minimized {
+  transition: width var(--transition-speed-main) ease, min-width var(--transition-speed-main) ease;
+
   border-radius: 50%;
   width: 56px;
   height: 56px;
