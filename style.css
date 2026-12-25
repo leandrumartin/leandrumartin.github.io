@@ -1141,6 +1141,11 @@ ul.technologies-icons {
     }
   }
 
+  .now-playing-toggle:hover {
+    filter: brightness(115%) saturate(80%);
+    transition: filter 500ms;
+  }
+
   .tooltip-activator {
     &.tooltip-below [popover="hint"] {
       inset: unset;
