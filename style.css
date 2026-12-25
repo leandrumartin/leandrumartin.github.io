@@ -545,6 +545,7 @@ ul.technologies-icons {
 }
 
 .now-playing-minimize {
+  margin-left: 14px;
   box-sizing: border-box;
   width: 28px;
   height: 28px;

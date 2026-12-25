@@ -6,7 +6,6 @@ const inset = document.querySelector("#now-playing")
 const toggle = document.querySelector("#now-playing-toggle")
 const minimize = document.querySelector("#now-playing-minimize")
 const content = document.querySelector("#now-playing-content")
-let manuallyMinimized = false
 
 /**
  * Sets the inset's minimized state and synchronizes its accessibility attributes.
@@ -24,7 +23,6 @@ function setMinimized(minimized) {
  * Expands the inset when its bubble is activated.
  */
 function handleExpand() {
-  manuallyMinimized = false
   setMinimized(false)
 }
 
@@ -32,7 +30,6 @@ function handleExpand() {
  * Minimizes the inset when its minimize button is activated.
  */
 function handleMinimize() {
-  manuallyMinimized = true
   setMinimized(true)
 }
 
@@ -72,10 +69,6 @@ function renderNoTrack() {
   message.textContent = "No tracks currently being played."
   content.replaceChildren(document.querySelector(".now-playing-heading"))
   content.appendChild(message)
-
-  if (!manuallyMinimized) {
-    setMinimized(true)
-  }
 }
 
 /**
@@ -120,10 +113,6 @@ function renderTrack(track) {
   details.appendChild(trackDetails)
 
   content.replaceChildren(document.querySelector(".now-playing-heading"), details)
-
-  if (!manuallyMinimized) {
-    setMinimized(false)
-  }
 }
 
 /**
