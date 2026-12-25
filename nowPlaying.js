@@ -40,15 +40,21 @@ minimize.addEventListener("click", handleMinimize)
  * Returns the largest available Last.fm image URL for a track.
  *
  * @param {Object} track Last.fm track data containing image entries.
+ * @param {"mega"|"extralarge"|"large"|"medium"|"small"} [maxSize="extralarge"] The largest image size to consider.
  * @returns {string} The largest available image URL, or an empty string.
  */
-function getLargestImage(track) {
+function getLargestImage(track, maxSize = "extralarge") {
+  const preferredSizes = ["mega", "extralarge", "large", "medium", "small"]
+  const maxSizeIndex = preferredSizes.indexOf(maxSize)
+  if (maxSizeIndex === -1) {
+    throw new RangeError(`Unsupported Last.fm image size: ${maxSize}`)
+  }
+
   if (!Array.isArray(track.image)) {
     return ""
   }
 
-  const preferredSizes = ["extralarge", "large", "medium", "small"]
-  for (const size of preferredSizes) {
+  for (const size of preferredSizes.slice(maxSizeIndex)) {
     const image = track.image.find((entry) => entry.size === size)
     if (image?.["#text"]) {
       return image["#text"]
@@ -80,7 +86,7 @@ function renderTrack(track) {
   const details = document.createElement("div")
   details.className = "now-playing-details"
 
-  const imageUrl = getLargestImage(track)
+  const imageUrl = getLargestImage(track, "large")
   if (imageUrl) {
     const albumArt = document.createElement("img")
     albumArt.className = "now-playing-art"
