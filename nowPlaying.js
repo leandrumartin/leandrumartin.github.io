@@ -63,7 +63,6 @@ function isDragHandle(target) {
  * Begins tracking a drag from the minimized inset or expanded heading.
  *
  * @param {PointerEvent} event The initiating pointer event.
- * @returns {void}
  */
 function handlePointerDown(event) {
   if (!event.isPrimary || (event.pointerType !== "touch" && event.button !== 0)) {
@@ -77,7 +76,6 @@ function handlePointerDown(event) {
  * Starts dragging from a valid touch handle.
  *
  * @param {TouchEvent} event The touch-start event.
- * @returns {void}
  */
 function handleTouchStart(event) {
   if (event.touches.length !== 1) {
@@ -118,7 +116,6 @@ function startDrag(target, point, pointerId, touchId = null) {
  * Moves the inset with the active pointer while keeping it in the viewport.
  *
  * @param {PointerEvent} event The active pointer event.
- * @returns {void}
  */
 function handlePointerMove(event) {
   if (!activeDrag || event.pointerId !== activeDrag.pointerId) {
@@ -132,7 +129,6 @@ function handlePointerMove(event) {
  * Routes the active touch coordinates through the shared drag movement logic.
  *
  * @param {TouchEvent} event The touch-move event.
- * @returns {void}
  */
 function handleTouchMove(event) {
   if (!activeDrag || activeDrag.touchId === undefined) {
@@ -174,7 +170,6 @@ function moveDrag(point, pointerId = null) {
  *
  * @param {number} clientX The current horizontal pointer coordinate.
  * @param {number} clientY The current vertical pointer coordinate.
- * @returns {void}
  */
 function moveInset(clientX, clientY) {
   const maxLeft = Math.max(0, window.innerWidth - inset.offsetWidth)
@@ -193,7 +188,6 @@ function moveInset(clientX, clientY) {
  *
  * @param {PointerEvent} event The pointer event ending the drag.
  * @param {boolean} suppressClick Whether to prevent a click from expanding the bubble.
- * @returns {void}
  */
 function finishPointerDrag(event, suppressClick) {
   if (!activeDrag || event.pointerId !== activeDrag.pointerId) {
@@ -212,7 +206,6 @@ function finishPointerDrag(event, suppressClick) {
  *
  * @param {TouchEvent} event The touch event ending the drag.
  * @param {boolean} suppressClick Whether to prevent a click from expanding the bubble.
- * @returns {void}
  */
 function finishTouchDrag(event, suppressClick) {
   if (!activeDrag || activeDrag.touchId === undefined) {
@@ -244,8 +237,6 @@ function finishDrag(suppressClick) {
 
 /**
  * Schedules suppression for the click generated after dragging the minimized bubble.
- *
- * @returns {void}
  */
 function suppressClickAfterDrag() {
   suppressToggleClick = true
@@ -255,8 +246,6 @@ function suppressClickAfterDrag() {
 
 /**
  * Clears a pending suppression when no drag-generated click arrives.
- *
- * @returns {void}
  */
 function clearClickSuppression() {
   suppressToggleClick = false
@@ -266,7 +255,6 @@ function clearClickSuppression() {
  * Completes dragging when the active pointer is released.
  *
  * @param {PointerEvent} event The pointer release event.
- * @returns {void}
  */
 function handlePointerUp(event) {
   finishPointerDrag(event, true)
@@ -276,7 +264,6 @@ function handlePointerUp(event) {
  * Cancels dragging when the browser cancels the active pointer.
  *
  * @param {PointerEvent} event The pointer cancellation event.
- * @returns {void}
  */
 function handlePointerCancel(event) {
   finishPointerDrag(event, false)
@@ -286,7 +273,6 @@ function handlePointerCancel(event) {
  * Completes dragging when the active touch ends.
  *
  * @param {TouchEvent} event The touch-end event.
- * @returns {void}
  */
 function handleTouchEnd(event) {
   finishTouchDrag(event, true)
@@ -296,7 +282,6 @@ function handleTouchEnd(event) {
  * Cancels dragging when the browser cancels the active touch.
  *
  * @param {TouchEvent} event The touch-cancel event.
- * @returns {void}
  */
 function handleTouchCancel(event) {
   finishTouchDrag(event, false)
@@ -306,7 +291,6 @@ function handleTouchCancel(event) {
  * Clears drag state if pointer capture is lost unexpectedly.
  *
  * @param {PointerEvent} event The pointer capture loss event.
- * @returns {void}
  */
 function handleLostPointerCapture(event) {
   finishPointerDrag(event, false)
@@ -316,7 +300,6 @@ function handleLostPointerCapture(event) {
  * Prevents a drag-release click from expanding the minimized inset.
  *
  * @param {MouseEvent} event The click event to suppress when it follows a drag.
- * @returns {void}
  */
 function handleSuppressedClick(event) {
   if (!suppressToggleClick) {
