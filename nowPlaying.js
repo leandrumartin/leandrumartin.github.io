@@ -66,15 +66,47 @@ function isDragHandle(target) {
  * @returns {void}
  */
 function handlePointerDown(event) {
-  if (!event.isPrimary || (event.pointerType !== "touch" && event.button !== 0) || !isDragHandle(event.target)) {
+  if (!event.isPrimary || (event.pointerType !== "touch" && event.button !== 0)) {
+    return
+  }
+
+  startDrag(event.target, event, event.pointerId)
+}
+
+/**
+ * Starts dragging from a valid touch handle.
+ *
+ * @param {TouchEvent} event The touch-start event.
+ * @returns {void}
+ */
+function handleTouchStart(event) {
+  if (event.touches.length !== 1) {
+    return
+  }
+
+  const touch = event.changedTouches[0]
+  startDrag(event.target, touch, null, touch.identifier)
+}
+
+/**
+ * Initializes drag state from the selected input's starting point.
+ *
+ * @param {EventTarget} target The event target where dragging began.
+ * @param {PointerEvent|Touch} point The starting input coordinates.
+ * @param {?number} pointerId The pointer ID, or null for touch events.
+ * @param {?number} touchId The touch identifier, or null for pointer events.
+ */
+function startDrag(target, point, pointerId, touchId = null) {
+  if (!isDragHandle(target)) {
     return
   }
 
   const bounds = inset.getBoundingClientRect()
   activeDrag = {
-    pointerId: event.pointerId,
-    startX: event.clientX,
-    startY: event.clientY,
+    pointerId,
+    touchId,
+    startX: point.clientX,
+    startY: point.clientY,
     startLeft: bounds.left,
     startTop: bounds.top,
     minimized: inset.classList.contains("minimized"),
@@ -93,66 +125,11 @@ function handlePointerMove(event) {
     return
   }
 
-  if (!activeDrag.moved) {
-    if (Math.hypot(event.clientX - activeDrag.startX, event.clientY - activeDrag.startY) < 4) {
-      return
-    }
-
-    activeDrag.moved = true
-    inset.setPointerCapture(event.pointerId)
-  }
-
-  moveInset(event.clientX, event.clientY)
+  moveDrag(event, event.pointerId)
 }
 
 /**
- * Updates the inset position using the active drag's starting coordinates.
- *
- * @param {number} clientX The current horizontal pointer coordinate.
- * @param {number} clientY The current vertical pointer coordinate.
- * @returns {void}
- */
-function moveInset(clientX, clientY) {
-  inset.classList.add("dragging")
-
-  const maxLeft = Math.max(0, window.innerWidth - inset.offsetWidth)
-  const maxTop = Math.max(0, window.innerHeight - inset.offsetHeight)
-  const left = Math.min(maxLeft, Math.max(0, activeDrag.startLeft + clientX - activeDrag.startX))
-  const top = Math.min(maxTop, Math.max(0, activeDrag.startTop + clientY - activeDrag.startY))
-
-  inset.style.left = `${left}px`
-  inset.style.top = `${top}px`
-  inset.style.right = "auto"
-  inset.style.bottom = "auto"
-}
-
-/**
- * Starts dragging from a valid touch handle.
- *
- * @param {TouchEvent} event The touch-start event.
- * @returns {void}
- */
-function handleTouchStart(event) {
-  if (event.touches.length !== 1 || !isDragHandle(event.target)) {
-    return
-  }
-
-  const touch = event.changedTouches[0]
-  const bounds = inset.getBoundingClientRect()
-  activeDrag = {
-    pointerId: null,
-    touchId: touch.identifier,
-    startX: touch.clientX,
-    startY: touch.clientY,
-    startLeft: bounds.left,
-    startTop: bounds.top,
-    minimized: inset.classList.contains("minimized"),
-    moved: false
-  }
-}
-
-/**
- * Moves the inset with the active touch and prevents the page from scrolling.
+ * Routes the active touch coordinates through the shared drag movement logic.
  *
  * @param {TouchEvent} event The touch-move event.
  * @returns {void}
@@ -167,15 +144,48 @@ function handleTouchMove(event) {
     return
   }
 
+  moveDrag(touch)
+}
+
+/**
+ * Applies movement once the input has crossed the drag threshold.
+ *
+ * @param {PointerEvent|Touch} point The active input coordinates.
+ * @param {?number} pointerId The pointer ID, or null for touch events.
+ */
+function moveDrag(point, pointerId = null) {
   if (!activeDrag.moved) {
-    if (Math.hypot(touch.clientX - activeDrag.startX, touch.clientY - activeDrag.startY) < 4) {
+    if (Math.hypot(point.clientX - activeDrag.startX, point.clientY - activeDrag.startY) < 4) {
       return
     }
 
     activeDrag.moved = true
+    if (pointerId !== null) {
+      inset.setPointerCapture(pointerId)
+    }
   }
 
-  moveInset(touch.clientX, touch.clientY)
+  inset.classList.add("dragging")
+  moveInset(point.clientX, point.clientY)
+}
+
+/**
+ * Updates the inset position using the active drag's starting coordinates.
+ *
+ * @param {number} clientX The current horizontal pointer coordinate.
+ * @param {number} clientY The current vertical pointer coordinate.
+ * @returns {void}
+ */
+function moveInset(clientX, clientY) {
+  const maxLeft = Math.max(0, window.innerWidth - inset.offsetWidth)
+  const maxTop = Math.max(0, window.innerHeight - inset.offsetHeight)
+  const left = Math.min(maxLeft, Math.max(0, activeDrag.startLeft + clientX - activeDrag.startX))
+  const top = Math.min(maxTop, Math.max(0, activeDrag.startTop + clientY - activeDrag.startY))
+
+  inset.style.left = `${left}px`
+  inset.style.top = `${top}px`
+  inset.style.right = "auto"
+  inset.style.bottom = "auto"
 }
 
 /**
@@ -194,12 +204,7 @@ function finishPointerDrag(event, suppressClick) {
     inset.releasePointerCapture(event.pointerId)
   }
 
-  const shouldSuppressClick = suppressClick && activeDrag.minimized && activeDrag.moved
-  activeDrag = null
-  inset.classList.remove("dragging")
-  if (shouldSuppressClick) {
-    suppressClickAfterDrag()
-  }
+  finishDrag(suppressClick)
 }
 
 /**
@@ -219,9 +224,19 @@ function finishTouchDrag(event, suppressClick) {
     return
   }
 
+  finishDrag(suppressClick)
+}
+
+/**
+ * Clears active drag state and suppresses a click after a completed bubble drag.
+ *
+ * @param {boolean} suppressClick Whether the completed drag should suppress a click.
+ */
+function finishDrag(suppressClick) {
   const shouldSuppressClick = suppressClick && activeDrag.minimized && activeDrag.moved
   activeDrag = null
   inset.classList.remove("dragging")
+
   if (shouldSuppressClick) {
     suppressClickAfterDrag()
   }
