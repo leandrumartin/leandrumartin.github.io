@@ -11,6 +11,7 @@ const heading = document.querySelector(".now-playing-heading")
 let activeDrag = null
 let suppressToggleClick = false
 let suppressClickTimeout
+let firstRender = true
 
 /**
  * Sets the inset's minimized state and synchronizes its accessibility attributes.
@@ -433,6 +434,9 @@ async function updateNowPlaying() {
     const track = data.recenttracks?.track?.[0]
     if (track?.["@attr"]?.nowplaying === "true") {
       renderTrack(track)
+      if (firstRender) {
+        setMinimized(false)
+      }
     } else {
       renderNoTrack()
     }
@@ -440,6 +444,8 @@ async function updateNowPlaying() {
     console.error(error)
     renderNoTrack()
   }
+
+  firstRender = false
 }
 
 setMinimized(true)
