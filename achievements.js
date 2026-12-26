@@ -14,7 +14,7 @@ import * as achievementsData from "./achievements.json" with {type: 'json'}
  * @param {string} arrayName Name of the array in localStorage
  * @returns {*[]} Array from localStorage
  */
-export const getAchievementsIDArray = (arrayName) => {
+export function getAchievementsIDArray(arrayName) {
   let arrayData = localStorage.getItem(arrayName)
   if (!arrayData) {
     arrayData = []
@@ -37,7 +37,7 @@ export const getAchievementsIDArray = (arrayName) => {
  * Gets an array of earned achievement IDs from localStorage. Initializes the array if it doesn't exist or is invalid.
  * @returns {string[]}
  */
-export const getEarnedAchievementIDs = () => {
+export function getEarnedAchievementIDs() {
   return getAchievementsIDArray("achievements")
 }
 
@@ -45,7 +45,7 @@ export const getEarnedAchievementIDs = () => {
  * Gets an array of read achievement IDs from localStorage. Initializes the array if it doesn't exist or is invalid.
  * @returns {string[]}
  */
-export const getReadAchievementIDs = () => {
+export function getReadAchievementIDs() {
   return getAchievementsIDArray("readAchievements")
 }
 
@@ -53,7 +53,7 @@ export const getReadAchievementIDs = () => {
  * Gets an array of new achievement IDs from localStorage. Initializes the array if it doesn't exist or is invalid.
  * @returns {string[]}
  */
-export const getNewAchievementIDs = () => {
+export function getNewAchievementIDs() {
   return getAchievementsIDArray("newAchievements")
 }
 
@@ -62,7 +62,7 @@ export const getNewAchievementIDs = () => {
  * @param {string} achievementID
  * @param {function} [onEarn] Callback to run after achievement is earned
  */
-export const earnAchievement = (achievementID, onEarn) => {
+export function earnAchievement(achievementID, onEarn) {
   let achievements = getEarnedAchievementIDs()
   if (!achievements.includes(achievementID)) {
     achievements.push(achievementID)
@@ -85,7 +85,7 @@ export const earnAchievement = (achievementID, onEarn) => {
  * @param {string} achievementID ID of the achievement
  * @returns {boolean}
  */
-export const isAchievementEarned = (achievementID) => {
+export function isAchievementEarned(achievementID) {
   let achievements = getEarnedAchievementIDs()
   return achievements.includes(achievementID)
 }
@@ -95,6 +95,6 @@ export const isAchievementEarned = (achievementID) => {
  * @param achievementID
  * @returns {Achievement}
  */
-export const getAchievementFromID = (achievementID) => {
+export function getAchievementFromID(achievementID) {
   return achievementsData.default["achievements"].find(a => a.id === achievementID)
 }

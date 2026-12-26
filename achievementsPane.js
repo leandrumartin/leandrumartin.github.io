@@ -32,7 +32,7 @@ const achievementsMeter = document.querySelector("#achievements-meter")
 /**
  * Flashes the achievements button if the pane is closed.
  */
-const flashAchievementsOpenButton = () => {
+function flashAchievementsOpenButton() {
   if (!open) {
     achievementsIcon.textContent = "❗"
     const achievementsOpenButton = document.querySelector("#achievements-open-button")
@@ -49,7 +49,7 @@ const flashAchievementsOpenButton = () => {
  * Notifies the user of a new achievement.
  * @param {Achievement} achievement Object containing achievement data
  */
-const notifyOfAchievement = (achievement) => {
+function notifyOfAchievement(achievement) {
   let entryElement = document.querySelector(`#achievement-${achievement.id}`)
   flashAchievementsOpenButton()
   if (entryElement) {
@@ -67,7 +67,7 @@ const notifyOfAchievement = (achievement) => {
  * Updates the Achievements pane when a new achievement has been earned.
  * @param {Achievement} achievement Object containing achievement data
  */
-export const updatePaneOnEarnAchievement = (achievement) => {
+export function updatePaneOnEarnAchievement(achievement) {
   let entryElement = document.querySelector(`#achievement-${achievement.id}`)
 
   notifyOfAchievement(achievement)
@@ -98,7 +98,7 @@ class AchievementEntry extends StandardTemplate {
 /**
  * Clears the achievement details modal back to its default placeholder content.
  */
-const resetAchievementDetailsModal = () => {
+function resetAchievementDetailsModal() {
   achievementDetailsTitle.innerText = "?"
   achievementDetailsIcon.innerHTML = '<span class="achievement-entry-icon">🔒</span>'
   achievementDetailsDescription.innerHTML = "<p>???</p>"
@@ -109,7 +109,7 @@ const resetAchievementDetailsModal = () => {
  * @param {Achievement} achievement Object containing achievement data
  * @returns {HTMLSpanElement | HTMLImageElement} Element containing achievement icon
  */
-const createIconElement = (achievement) => {
+function createIconElement(achievement) {
   let icon = document.createElement("span")
   icon.innerHTML = "🔒" // default
   if (isAchievementEarned(achievement.id)) {
@@ -135,7 +135,7 @@ const createIconElement = (achievement) => {
  * @param {Achievement} achievement Object containing achievement data
  * @param {HTMLLIElement} entryLiElement The <li> element to contain the data
  */
-const fillAchievementItem = (achievement, entryLiElement) => {
+function fillAchievementItem(achievement, entryLiElement) {
   const icon = createIconElement(achievement)
 
   entryLiElement.innerHTML = `
@@ -149,7 +149,7 @@ const fillAchievementItem = (achievement, entryLiElement) => {
 /**
  * Iterates the achievement progress meter by one.
  */
-const iterateProgressMeter = () => {
+function iterateProgressMeter() {
   achievementsMeter.setAttribute("value", achievementsMeter.value + 1)
   const achievementsProgressText = `${achievementsMeter.value}/${achievementsMeter.max}`
   achievementsMeter.innerText = achievementsProgressText
@@ -159,7 +159,7 @@ const iterateProgressMeter = () => {
 /**
  * Marks the achievements in the top row so their tooltips appear below them instead of above.
  */
-const markTopRowAchievements = () => {
+function markTopRowAchievements() {
   const entries = Array.from(achievementsList.children)
   if (!entries.length) return
 

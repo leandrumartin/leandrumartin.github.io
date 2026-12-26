@@ -17,7 +17,7 @@ customElements.define('portfolio-entry', PortfolioEntry)
  * Takes a string and returns a modified version that can be used as an `id` attribute in an HTML tag.
  * @param {string} value String to process
  */
-const escapeInvalidIdCharacters = (value) => {
+function escapeInvalidIdCharacters(value) {
   return value.replace(/[^a-zA-Z0-9-_]/g, '')
 }
 
@@ -26,7 +26,7 @@ const escapeInvalidIdCharacters = (value) => {
  * @param {string} projects Key of the projects in the JSON
  * @param {HTMLElement} container Element to add the projects to
  */
-const addProjects = (projects, container) => {
+function addProjects(projects, container) {
   data.default[projects].forEach((project, index) => {
     const entryDiv = document.createElement("div")
     entryDiv.classList.add("portfolio-entry")
@@ -100,7 +100,7 @@ document.querySelectorAll(".screenshot-img").forEach((img) => {
  * Adds event listeners to elements with tooltips.
  * @param {HTMLElement} tooltipActivator Element with an associated tooltip to add the listeners to
  */
-const addPopoverEventListeners = (tooltipActivator) => {
+function addPopoverEventListeners(tooltipActivator) {
   const showTooltip = () => {
     if (window.matchMedia("(hover: hover)").matches) {
     const tooltip = tooltipActivator.querySelector(".tooltip")
@@ -108,7 +108,7 @@ const addPopoverEventListeners = (tooltipActivator) => {
     }
   }
 
-  const hideTooltip = () => {
+  function hideTooltip() {
     if (window.matchMedia("(hover: hover)").matches) {
       const tooltip = tooltipActivator.querySelector(".tooltip")
       tooltip?.hidePopover()

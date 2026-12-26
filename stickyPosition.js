@@ -7,9 +7,10 @@
  * @param {function(number)} [topCalculationCallback] A function to recalculate the top offset when the user scrolls,
  *   if the top offset is not constant. The function should return the new top offset in pixels.
  */
-export const makePositionSticky = (element, top, topRule, topCalculationCallback) => {
+export function makePositionSticky(element, top, topRule, topCalculationCallback) {
   let isSticky = false
-  const update = () => {
+
+  function update() {
     if (topCalculationCallback) {
       top = topCalculationCallback()
     }

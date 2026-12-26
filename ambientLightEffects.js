@@ -3,7 +3,7 @@ const nightThreshold = 300
 /**
  * Starts listener for ambient light sensor to attach glow effects to DOM elements.
  */
-export const startAmbientLightEffects = () => {
+export function startAmbientLightEffects() {
   if (!window.isSecureContext || !("AmbientLightSensor" in window)) return
 
   try {
@@ -31,7 +31,7 @@ export const startAmbientLightEffects = () => {
 /**
  * Starts glow effect.
  */
-const enableGlow = () => {
+function enableGlow() {
   if (!document.querySelector("body").classList.contains("glow-mode")) {
     document.querySelector("body").classList.add("glow-mode")
   }
@@ -40,7 +40,7 @@ const enableGlow = () => {
 /**
  * Stops glow effect.
  */
-const disableGlow = () => {
+function disableGlow() {
   if (document.querySelector("body").classList.contains("glow-mode")) {
     document.querySelector("body").classList.remove("glow-mode")
   }
@@ -70,7 +70,7 @@ const flashlightHandler = (() => {
 /**
  * Starts flashlight effect around cursor.
  */
-const enableFlashlight = () => {
+function enableFlashlight() {
   window.addEventListener("mousemove", flashlightHandler)
   document.querySelector("#flashlight-overlay").style.display = "block"
 }
@@ -78,7 +78,7 @@ const enableFlashlight = () => {
 /**
  * Stops flashlight effect around cursor.
  */
-const disableFlashlight = () => {
+function disableFlashlight() {
   window.removeEventListener("mousemove", flashlightHandler)
   document.querySelector("#flashlight-overlay").style.display = "none"
 }
@@ -86,7 +86,7 @@ const disableFlashlight = () => {
 /**
  * Sets the strength of the cursor flashlight effect based on the illuminance.
  */
-const setFlashlightStrength = (illuminance) => {
+function setFlashlightStrength(illuminance) {
   window.requestAnimationFrame(() => {
     document.documentElement.style.setProperty('--flashlight-strength', (1 - illuminance / nightThreshold).toString())
   })
