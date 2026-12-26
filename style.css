@@ -527,6 +527,9 @@ ul.technologies-icons {
   display: flex;
 
   margin-bottom: 10px;
+
+  cursor: grab;
+  touch-action: none;
 }
 
 .now-playing-heading h2 {
@@ -574,6 +577,7 @@ ul.technologies-icons {
   justify-content: center;
 
   display: none;
+  touch-action: none;
 
   border: 0;
   border-radius: inherit;
@@ -582,7 +586,7 @@ ul.technologies-icons {
   padding: 0;
 
   background: transparent;
-  cursor: pointer;
+  cursor: grab;
 
   font-size: 1.7rem;
 }
@@ -829,6 +833,11 @@ ul.technologies-icons {
 
 #now-playing.minimized .now-playing-toggle {
   display: flex;
+}
+
+#now-playing.dragging,
+#now-playing.dragging * {
+  cursor: grabbing;
 }
 
 #check {

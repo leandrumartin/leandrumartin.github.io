@@ -6,6 +6,11 @@ const inset = document.querySelector("#now-playing")
 const toggle = document.querySelector("#now-playing-toggle")
 const minimize = document.querySelector("#now-playing-minimize")
 const content = document.querySelector("#now-playing-content")
+const heading = document.querySelector(".now-playing-heading")
+
+let activeDrag = null
+let suppressToggleClick = false
+let suppressClickTimeout
 
 /**
  * Sets the inset's minimized state and synchronizes its accessibility attributes.
@@ -35,6 +40,290 @@ function handleMinimize() {
 
 toggle.addEventListener("click", handleExpand)
 minimize.addEventListener("click", handleMinimize)
+
+/**
+ * Returns whether a pointer target is a valid drag handle in the current view.
+ *
+ * @param {EventTarget} target The target of the pointer event.
+ * @returns {boolean} Whether dragging can begin from the target.
+ */
+function isDragHandle(target) {
+  if (!(target instanceof Element)) {
+    return false
+  }
+
+  if (inset.classList.contains("minimized")) {
+    return inset.contains(target)
+  }
+
+  return heading.contains(target) && !minimize.contains(target)
+}
+
+/**
+ * Begins tracking a drag from the minimized inset or expanded heading.
+ *
+ * @param {PointerEvent} event The initiating pointer event.
+ * @returns {void}
+ */
+function handlePointerDown(event) {
+  if (!event.isPrimary || (event.pointerType !== "touch" && event.button !== 0) || !isDragHandle(event.target)) {
+    return
+  }
+
+  const bounds = inset.getBoundingClientRect()
+  activeDrag = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    startLeft: bounds.left,
+    startTop: bounds.top,
+    minimized: inset.classList.contains("minimized"),
+    moved: false
+  }
+}
+
+/**
+ * Moves the inset with the active pointer while keeping it in the viewport.
+ *
+ * @param {PointerEvent} event The active pointer event.
+ * @returns {void}
+ */
+function handlePointerMove(event) {
+  if (!activeDrag || event.pointerId !== activeDrag.pointerId) {
+    return
+  }
+
+  if (!activeDrag.moved) {
+    if (Math.hypot(event.clientX - activeDrag.startX, event.clientY - activeDrag.startY) < 4) {
+      return
+    }
+
+    activeDrag.moved = true
+    inset.setPointerCapture(event.pointerId)
+  }
+
+  moveInset(event.clientX, event.clientY)
+}
+
+/**
+ * Updates the inset position using the active drag's starting coordinates.
+ *
+ * @param {number} clientX The current horizontal pointer coordinate.
+ * @param {number} clientY The current vertical pointer coordinate.
+ * @returns {void}
+ */
+function moveInset(clientX, clientY) {
+  inset.classList.add("dragging")
+
+  const maxLeft = Math.max(0, window.innerWidth - inset.offsetWidth)
+  const maxTop = Math.max(0, window.innerHeight - inset.offsetHeight)
+  const left = Math.min(maxLeft, Math.max(0, activeDrag.startLeft + clientX - activeDrag.startX))
+  const top = Math.min(maxTop, Math.max(0, activeDrag.startTop + clientY - activeDrag.startY))
+
+  inset.style.left = `${left}px`
+  inset.style.top = `${top}px`
+  inset.style.right = "auto"
+  inset.style.bottom = "auto"
+}
+
+/**
+ * Starts dragging from a valid touch handle.
+ *
+ * @param {TouchEvent} event The touch-start event.
+ * @returns {void}
+ */
+function handleTouchStart(event) {
+  if (event.touches.length !== 1 || !isDragHandle(event.target)) {
+    return
+  }
+
+  const touch = event.changedTouches[0]
+  const bounds = inset.getBoundingClientRect()
+  activeDrag = {
+    pointerId: null,
+    touchId: touch.identifier,
+    startX: touch.clientX,
+    startY: touch.clientY,
+    startLeft: bounds.left,
+    startTop: bounds.top,
+    minimized: inset.classList.contains("minimized"),
+    moved: false
+  }
+}
+
+/**
+ * Moves the inset with the active touch and prevents the page from scrolling.
+ *
+ * @param {TouchEvent} event The touch-move event.
+ * @returns {void}
+ */
+function handleTouchMove(event) {
+  if (!activeDrag || activeDrag.touchId === undefined) {
+    return
+  }
+
+  const touch = Array.from(event.changedTouches).find((entry) => entry.identifier === activeDrag.touchId)
+  if (!touch) {
+    return
+  }
+
+  if (!activeDrag.moved) {
+    if (Math.hypot(touch.clientX - activeDrag.startX, touch.clientY - activeDrag.startY) < 4) {
+      return
+    }
+
+    activeDrag.moved = true
+  }
+
+  moveInset(touch.clientX, touch.clientY)
+}
+
+/**
+ * Ends the current drag and optionally suppresses its follow-up click.
+ *
+ * @param {PointerEvent} event The pointer event ending the drag.
+ * @param {boolean} suppressClick Whether to prevent a click from expanding the bubble.
+ * @returns {void}
+ */
+function finishPointerDrag(event, suppressClick) {
+  if (!activeDrag || event.pointerId !== activeDrag.pointerId) {
+    return
+  }
+
+  if (inset.hasPointerCapture(event.pointerId)) {
+    inset.releasePointerCapture(event.pointerId)
+  }
+
+  const shouldSuppressClick = suppressClick && activeDrag.minimized && activeDrag.moved
+  activeDrag = null
+  inset.classList.remove("dragging")
+  if (shouldSuppressClick) {
+    suppressClickAfterDrag()
+  }
+}
+
+/**
+ * Ends a touch drag and optionally suppresses its follow-up click.
+ *
+ * @param {TouchEvent} event The touch event ending the drag.
+ * @param {boolean} suppressClick Whether to prevent a click from expanding the bubble.
+ * @returns {void}
+ */
+function finishTouchDrag(event, suppressClick) {
+  if (!activeDrag || activeDrag.touchId === undefined) {
+    return
+  }
+
+  const touch = Array.from(event.changedTouches).find((entry) => entry.identifier === activeDrag.touchId)
+  if (!touch) {
+    return
+  }
+
+  const shouldSuppressClick = suppressClick && activeDrag.minimized && activeDrag.moved
+  activeDrag = null
+  inset.classList.remove("dragging")
+  if (shouldSuppressClick) {
+    suppressClickAfterDrag()
+  }
+}
+
+/**
+ * Schedules suppression for the click generated after dragging the minimized bubble.
+ *
+ * @returns {void}
+ */
+function suppressClickAfterDrag() {
+  suppressToggleClick = true
+  window.clearTimeout(suppressClickTimeout)
+  suppressClickTimeout = window.setTimeout(clearClickSuppression)
+}
+
+/**
+ * Clears a pending suppression when no drag-generated click arrives.
+ *
+ * @returns {void}
+ */
+function clearClickSuppression() {
+  suppressToggleClick = false
+}
+
+/**
+ * Completes dragging when the active pointer is released.
+ *
+ * @param {PointerEvent} event The pointer release event.
+ * @returns {void}
+ */
+function handlePointerUp(event) {
+  finishPointerDrag(event, true)
+}
+
+/**
+ * Cancels dragging when the browser cancels the active pointer.
+ *
+ * @param {PointerEvent} event The pointer cancellation event.
+ * @returns {void}
+ */
+function handlePointerCancel(event) {
+  finishPointerDrag(event, false)
+}
+
+/**
+ * Completes dragging when the active touch ends.
+ *
+ * @param {TouchEvent} event The touch-end event.
+ * @returns {void}
+ */
+function handleTouchEnd(event) {
+  finishTouchDrag(event, true)
+}
+
+/**
+ * Cancels dragging when the browser cancels the active touch.
+ *
+ * @param {TouchEvent} event The touch-cancel event.
+ * @returns {void}
+ */
+function handleTouchCancel(event) {
+  finishTouchDrag(event, false)
+}
+
+/**
+ * Clears drag state if pointer capture is lost unexpectedly.
+ *
+ * @param {PointerEvent} event The pointer capture loss event.
+ * @returns {void}
+ */
+function handleLostPointerCapture(event) {
+  finishPointerDrag(event, false)
+}
+
+/**
+ * Prevents a drag-release click from expanding the minimized inset.
+ *
+ * @param {MouseEvent} event The click event to suppress when it follows a drag.
+ * @returns {void}
+ */
+function handleSuppressedClick(event) {
+  if (!suppressToggleClick) {
+    return
+  }
+
+  suppressToggleClick = false
+  window.clearTimeout(suppressClickTimeout)
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+inset.addEventListener("pointerdown", handlePointerDown)
+inset.addEventListener("lostpointercapture", handleLostPointerCapture)
+inset.addEventListener("click", handleSuppressedClick, true)
+inset.addEventListener("touchstart", handleTouchStart, {passive: true})
+window.addEventListener("pointermove", handlePointerMove)
+window.addEventListener("pointerup", handlePointerUp)
+window.addEventListener("pointercancel", handlePointerCancel)
+window.addEventListener("touchmove", handleTouchMove, {passive: false})
+window.addEventListener("touchend", handleTouchEnd)
+window.addEventListener("touchcancel", handleTouchCancel)
 
 /**
  * Returns the largest available Last.fm image URL for a track.
