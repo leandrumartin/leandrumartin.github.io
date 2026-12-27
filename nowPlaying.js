@@ -360,7 +360,7 @@ function renderNoTrack() {
   message.id = "now-playing-status"
   message.setAttribute("role", "status")
   message.setAttribute("aria-live", "polite")
-  message.textContent = "No tracks currently being played."
+  message.textContent = "I'm not currently listening to any music."
   content.replaceChildren(document.querySelector(".now-playing-heading"))
   content.appendChild(message)
 }
