@@ -1150,9 +1150,12 @@ ul.technologies-icons {
     }
   }
 
-  .now-playing-toggle:hover {
-    filter: brightness(115%) saturate(80%);
-    transition: filter 500ms;
+  .now-playing-toggle {
+    transition: filter var(--transition-speed-main);
+
+    &:hover {
+      filter: brightness(115%) saturate(80%);
+    }
   }
 
   .tooltip-activator {
