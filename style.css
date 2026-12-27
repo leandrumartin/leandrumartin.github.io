@@ -530,6 +530,7 @@ ul.technologies-icons {
 
   cursor: grab;
   touch-action: none;
+  user-select: none;
 }
 
 .now-playing-heading h2 {

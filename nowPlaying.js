@@ -12,6 +12,8 @@ let activeDrag = null
 let suppressToggleClick = false
 let suppressClickTimeout
 let firstRender = true
+let trackPlaying = false
+let isMinimized = true
 
 /**
  * Sets the inset's minimized state and synchronizes its accessibility attributes.
@@ -19,6 +21,7 @@ let firstRender = true
  * @param {boolean} minimized Whether the inset should be minimized.
  */
 function setMinimized(minimized) {
+  isMinimized = minimized
   inset.classList.toggle("minimized", minimized)
   content.hidden = minimized
   toggle.setAttribute("aria-expanded", String(!minimized))
@@ -433,19 +436,56 @@ async function updateNowPlaying() {
     const data = await response.json()
     const track = data.recenttracks?.track?.[0]
     if (track?.["@attr"]?.nowplaying === "true") {
+      trackPlaying = true
       renderTrack(track)
       if (firstRender) {
         setMinimized(false)
       }
+      window.requestAnimationFrame(drawWaveform)
     } else {
+      trackPlaying = false
       renderNoTrack()
     }
   } catch (error) {
     console.error(error)
+    trackplaying = false
     renderNoTrack()
   }
 
   firstRender = false
+}
+
+function drawWaveform(timestamp) {
+  let canvas = document.getElementById("waveform-canvas")
+  let ctx = canvas.getContext("2d")
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.lineWidth = 4
+  ctx.strokeStyle = "snow"
+  ctx.lineCap = "round"
+  ctx.save()
+
+  ctx.beginPath()
+  let canvasCenterY = canvas.height / 2
+
+  let amplitude = Math.sin(timestamp / 100) * (2.5) + 5
+  ctx.moveTo(5, canvasCenterY - amplitude)
+  ctx.lineTo(5, canvasCenterY + amplitude)
+
+  amplitude = Math.cos(timestamp / 200) * 5 + 8
+  ctx.moveTo(15, canvasCenterY - amplitude)
+  ctx.lineTo(15, canvasCenterY + amplitude)
+
+  amplitude = Math.sin(timestamp / 100) * (-2.5) + 5
+  ctx.moveTo(25, canvasCenterY - amplitude)
+  ctx.lineTo(25, canvasCenterY + amplitude)
+
+  ctx.stroke()
+  ctx.restore()
+
+  if (trackPlaying) {
+    window.requestAnimationFrame(drawWaveform)
+  }
 }
 
 setMinimized(true)
