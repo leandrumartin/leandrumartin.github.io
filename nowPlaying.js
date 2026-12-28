@@ -27,6 +27,11 @@ function setMinimized(minimized) {
   content.hidden = minimized
   toggle.setAttribute("aria-expanded", String(!minimized))
   toggle.setAttribute("aria-label", minimized ? "Expand Now Playing" : "Minimize Now Playing")
+
+  if (inset.style.left) {
+    inset.style.left = `${Math.max(0, Math.min(parseFloat(inset.style.left), window.innerWidth - inset.offsetWidth))}px`
+    inset.style.top = `${Math.max(0, Math.min(parseFloat(inset.style.top), window.innerHeight - inset.offsetHeight))}px`
+  }
 }
 
 /**
@@ -34,6 +39,7 @@ function setMinimized(minimized) {
  */
 function handleExpand() {
   setMinimized(false)
+  minimize.focus()
 }
 
 /**
@@ -41,6 +47,7 @@ function handleExpand() {
  */
 function handleMinimize() {
   setMinimized(true)
+  toggle.focus()
 }
 
 toggle.addEventListener("click", handleExpand)
@@ -410,7 +417,12 @@ function renderTrack(track) {
 
   details.appendChild(trackDetails)
 
-  content.replaceChildren(document.querySelector(".now-playing-heading"), details)
+  for (const child of Array.from(content.children)) {
+    if (child !== heading) {
+      child.remove()
+    }
+  }
+  content.appendChild(details)
 }
 
 /**
@@ -494,6 +506,8 @@ function drawWaveform(timestamp) {
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     window.requestAnimationFrame(drawWaveform)
+  } else {
+    isWaveformAnimationRunning = false
   }
 }
 
