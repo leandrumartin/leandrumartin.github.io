@@ -22,12 +22,16 @@ let isWaveformAnimationRunning = false
  * @param {boolean} minimized Whether the inset should be minimized.
  */
 function setMinimized(minimized) {
+  if (minimized) {
+    isWaveformAnimationRunning = false
+  }
   isMinimized = minimized
   inset.classList.toggle("minimized", minimized)
   content.hidden = minimized
   toggle.setAttribute("aria-expanded", String(!minimized))
   toggle.setAttribute("aria-label", minimized ? "Expand Now Playing" : "Minimize Now Playing")
 
+  // Ensure the inset remains within the viewport after resizing
   if (inset.style.left) {
     inset.style.left = `${Math.max(0, Math.min(parseFloat(inset.style.left), window.innerWidth - inset.offsetWidth))}px`
     inset.style.top = `${Math.max(0, Math.min(parseFloat(inset.style.top), window.innerHeight - inset.offsetHeight))}px`
@@ -40,6 +44,7 @@ function setMinimized(minimized) {
 function handleExpand() {
   setMinimized(false)
   minimize.focus()
+  startWaveformAnimation()
 }
 
 /**
