@@ -14,6 +14,7 @@ let suppressClickTimeout
 let firstRender = true
 let trackPlaying = false
 let isMinimized = true
+let isWaveformAnimationRunning = false
 
 /**
  * Sets the inset's minimized state and synchronizes its accessibility attributes.
@@ -441,14 +442,16 @@ async function updateNowPlaying() {
       if (firstRender) {
         setMinimized(false)
       }
-      window.requestAnimationFrame(drawWaveform)
+      startWaveformAnimation()
     } else {
       trackPlaying = false
+      isWaveformAnimationRunning = false
       renderNoTrack()
     }
   } catch (error) {
     console.error(error)
     trackPlaying = false
+    isWaveformAnimationRunning = false
     renderNoTrack()
   }
 
@@ -485,7 +488,26 @@ function drawWaveform(timestamp) {
 
   ctx.stroke()
 
-  if (trackPlaying && !isMinimized && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (
+    trackPlaying &&
+    !isMinimized &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    window.requestAnimationFrame(drawWaveform)
+  }
+}
+
+/**
+ * Starts the waveform animation if all necessary conditions are met.
+ */
+function startWaveformAnimation() {
+  if (
+    trackPlaying &&
+    !isMinimized &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !isWaveformAnimationRunning
+  ) {
+    isWaveformAnimationRunning = true
     window.requestAnimationFrame(drawWaveform)
   }
 }
