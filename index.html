@@ -19,6 +19,7 @@
   <script defer type="module" src="achievements.js"></script>
   <script defer type="module" src="achievementsPane.js"></script>
   <script defer type="module" src="portfolio.js"></script>
+  <script defer type="module" src="nowPlaying.js"></script>
 
   <meta name="author" content="Leandru Martin"/>
   <meta name="color-scheme" content="dark"/>
@@ -222,5 +223,22 @@
     <img src="images/under_construction.gif" alt="Under construction"/>
   </div>
 </footer>
+<aside id="now-playing" class="overlay minimized" aria-label="Now Playing">
+  <button id="now-playing-toggle" class="now-playing-toggle" type="button" aria-label="Expand Now Playing"
+          aria-expanded="false" title="Now Playing">
+    <span class="now-playing-bubble-icon" aria-hidden="true">🎵</span>
+  </button>
+  <div id="now-playing-content" class="now-playing-content" hidden>
+    <div class="now-playing-heading">
+      <canvas id="waveform-canvas" width=30 height=30 role="presentation"></canvas>
+      <h2>What is Leandru listening to right now?</h2>
+      <button id="now-playing-minimize" class="button now-playing-minimize" type="button"
+              aria-label="Minimize Now Playing" title="Minimize">
+        −
+      </button>
+    </div>
+    <p id="now-playing-status" role="status" aria-live="polite">I'm not currently listening to any music.</p>
+  </div>
+</aside>
 </body>
 </html>
