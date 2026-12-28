@@ -1,6 +1,6 @@
 const LASTFM_API_KEY = "aabdc53ab61c11e53516983b0ecd3a5d"
 const LASTFM_USER = "leandru77"
-const UPDATE_INTERVAL_MS = 20_000
+const UPDATE_INTERVAL_MS = 10_000
 
 const inset = document.querySelector("#now-playing")
 const toggle = document.querySelector("#now-playing-toggle")
@@ -478,11 +478,11 @@ function drawWaveform(timestamp) {
   ctx.moveTo(5, canvasCenterY - amplitude)
   ctx.lineTo(5, canvasCenterY + amplitude)
 
-  amplitude = Math.cos(timestamp / 200) * 5 + 8
+  amplitude = Math.sin(timestamp / 100 - 1) * 5 + 8
   ctx.moveTo(15, canvasCenterY - amplitude)
   ctx.lineTo(15, canvasCenterY + amplitude)
 
-  amplitude = Math.sin(timestamp / 100) * (-2.5) + 5
+  amplitude = Math.sin(timestamp / 100 - 2) * (2.5) + 5
   ctx.moveTo(25, canvasCenterY - amplitude)
   ctx.lineTo(25, canvasCenterY + amplitude)
 
@@ -513,5 +513,6 @@ function startWaveformAnimation() {
 }
 
 setMinimized(true)
+drawWaveform(250) // Initial draw to show the waveform in its default state
 updateNowPlaying()
 window.setInterval(updateNowPlaying, UPDATE_INTERVAL_MS)
