@@ -448,13 +448,17 @@ async function updateNowPlaying() {
     }
   } catch (error) {
     console.error(error)
-    trackplaying = false
+    trackPlaying = false
     renderNoTrack()
   }
 
   firstRender = false
 }
 
+/**
+ * Draws a simple waveform animation on the canvas based on the current timestamp.
+ * @param timestamp The current timestamp provided by requestAnimationFrame.
+ */
 function drawWaveform(timestamp) {
   let canvas = document.getElementById("waveform-canvas")
   let ctx = canvas.getContext("2d")
@@ -463,7 +467,6 @@ function drawWaveform(timestamp) {
   ctx.lineWidth = 4
   ctx.strokeStyle = "snow"
   ctx.lineCap = "round"
-  ctx.save()
 
   ctx.beginPath()
   let canvasCenterY = canvas.height / 2
@@ -481,9 +484,8 @@ function drawWaveform(timestamp) {
   ctx.lineTo(25, canvasCenterY + amplitude)
 
   ctx.stroke()
-  ctx.restore()
 
-  if (trackPlaying) {
+  if (trackPlaying && !isMinimized && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     window.requestAnimationFrame(drawWaveform)
   }
 }

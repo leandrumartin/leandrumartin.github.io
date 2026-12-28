@@ -1094,6 +1094,14 @@ ul.technologies-icons {
   #achievements-pane {
     transition: none;
   }
+
+  #now-playing {
+    transition: none;
+  }
+
+  #now-playing.minimized {
+    transition: none;
+  }
 }
 
 @media (prefers-contrast: more) {
