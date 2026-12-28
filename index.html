@@ -162,6 +162,33 @@
       <h2 class="text-center">things i have made</h2>
       <div id="inserted-individual-projects"></div>
       <hr/>
+      <portfolio-entry>
+        <a class="portfolio-header-title" slot="link" href=".">Leandru Martin's Portfolio</a>
+        <iframe slot="screenshot" src="."
+                title="Leandru Martin's Portfolio"
+                loading="lazy" class="portfolio-entry-item portfolio-screenshot"></iframe>
+        <p slot="description">📍You are here</p>
+        <p slot="github-link" class="github-link">
+          <a href="https://github.com/leandrumartin/leandrumartin.github.io">
+            View on GitHub
+            <span class="github-link-image"></span>
+          </a>
+        </p>
+        <ul slot="technologies" class="technologies-icons">
+          <li class="tooltip-activator tooltip-below" tabindex="0" aria-describedby="tooltip-portfolio-html">
+            <img src="images/icons/html-5.svg" alt="HTML"/>
+            <span class="tooltip" id="tooltip-portfolio-html" popover="hint">HTML</span>
+          </li>
+          <li class="tooltip-activator tooltip-below" tabindex="0" aria-describedby="tooltip-portfolio-css">
+            <img src="images/icons/css-3.svg" alt="CSS"/>
+            <span class="tooltip" id="tooltip-portfolio-css" popover="hint">CSS</span>
+          </li>
+          <li class="tooltip-activator tooltip-below" tabindex="0" aria-describedby="tooltip-portfolio-javascript">
+            <img src="images/icons/javascript.svg" alt="JavaScript"/>
+            <span class="tooltip" id="tooltip-portfolio-javascript" popover="hint">JavaScript</span>
+          </li>
+        </ul>
+      </portfolio-entry>
     </div>
     
     <!--region Dialogs-->
