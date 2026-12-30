@@ -535,7 +535,22 @@ function startWaveformAnimation() {
   }
 }
 
+/**
+ * Shows the inset when the user scrolls past the first viewport height.
+ */
+function showInsetWhenScrolled() {
+  if (window.scrollY >= window.innerHeight) {
+    inset.classList.add("is-visible")
+    window.removeEventListener("scroll", showInsetWhenScrolled)
+  }
+}
+
 setMinimized(true)
 drawWaveform(250) // Initial draw to show the waveform in its default state
 updateNowPlaying()
+if (window.scrollY < window.innerHeight) {
+  window.addEventListener("scroll", showInsetWhenScrolled)
+} else {
+  inset.classList.add("is-visible")
+}
 window.setInterval(updateNowPlaying, UPDATE_INTERVAL_MS)

@@ -816,15 +816,23 @@ ul.technologies-icons {
   bottom: 20px;
   right: 20px;
 
-  transition: border-radius var(--transition-speed-main) ease;
+  opacity: 0;
 
   box-sizing: border-box;
   max-width: min(360px, calc(100vw - 40px));
   min-width: 280px;
 }
 
+#now-playing.is-visible {
+  opacity: 1;
+
+  transition: border-radius var(--transition-speed-main) ease, opacity var(--transition-speed-main) ease;
+}
+
 #now-playing.minimized {
-  transition: width var(--transition-speed-main) ease, min-width var(--transition-speed-main) ease;
+  transition: width var(--transition-speed-main) ease,
+  min-width var(--transition-speed-main) ease,
+  opacity var(--transition-speed-main) ease;
 
   border-radius: 50%;
   width: 56px;
