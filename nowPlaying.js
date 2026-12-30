@@ -31,10 +31,14 @@ function setMinimized(minimized) {
   toggle.setAttribute("aria-expanded", String(!minimized))
   toggle.setAttribute("aria-label", minimized ? "Expand Now Playing" : "Minimize Now Playing")
 
-  // Ensure the inset remains within the viewport after resizing
-  if (inset.style.left) {
-    inset.style.left = `${Math.max(0, Math.min(parseFloat(inset.style.left), window.innerWidth - inset.offsetWidth))}px`
-    inset.style.top = `${Math.max(0, Math.min(parseFloat(inset.style.top), window.innerHeight - inset.offsetHeight))}px`
+  // Keep the inset within the viewport
+  if (inset.getBoundingClientRect().top < 0) {
+    inset.style.top = "0px"
+    inset.style.bottom = "auto"
+  }
+  if (inset.getBoundingClientRect().left < 0) {
+    inset.style.left = "0px"
+    inset.style.right = "auto"
   }
 }
 
@@ -122,8 +126,8 @@ function startDrag(target, point, pointerId, touchId = null) {
     touchId,
     startX: point.clientX,
     startY: point.clientY,
-    startLeft: bounds.left,
-    startTop: bounds.top,
+    startRight: window.innerWidth - bounds.right,
+    startBottom: window.innerHeight - bounds.bottom,
     minimized: inset.classList.contains("minimized"),
     moved: false
   }
@@ -189,15 +193,15 @@ function moveDrag(point, pointerId = null) {
  * @param {number} clientY The current vertical pointer coordinate.
  */
 function moveInset(clientX, clientY) {
-  const maxLeft = Math.max(0, window.innerWidth - inset.offsetWidth)
-  const maxTop = Math.max(0, window.innerHeight - inset.offsetHeight)
-  const left = Math.min(maxLeft, Math.max(0, activeDrag.startLeft + clientX - activeDrag.startX))
-  const top = Math.min(maxTop, Math.max(0, activeDrag.startTop + clientY - activeDrag.startY))
+  const maxRight = Math.max(0, window.innerWidth - inset.offsetWidth)
+  const maxBottom = Math.max(0, window.innerHeight - inset.offsetHeight)
+  const right = Math.min(maxRight, Math.max(0, activeDrag.startRight - (clientX - activeDrag.startX)))
+  const bottom = Math.min(maxBottom, Math.max(0, activeDrag.startBottom - (clientY - activeDrag.startY)))
 
-  inset.style.left = `${left}px`
-  inset.style.top = `${top}px`
-  inset.style.right = "auto"
-  inset.style.bottom = "auto"
+  inset.style.left = "auto"
+  inset.style.top = "auto"
+  inset.style.right = `${right}px`
+  inset.style.bottom = `${bottom}px`
 }
 
 /**
